@@ -1,0 +1,72 @@
+##############################################################################
+# Staging overrides — merged on top of values.yaml
+##############################################################################
+
+global:
+  environment: staging
+  domain: staging.aldlc.example.com
+
+api:
+  replicaCount: 2
+  env:
+    LOG_LEVEL: debug
+    NODE_ENV: staging
+    CORS_ORIGINS: "https://staging.aldlc.example.com,http://localhost:3000"
+  ingress:
+    hosts:
+      - host: api.staging.aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+  externalSecrets:
+    secrets:
+      - secretManagerKey: aldlc/staging/rds
+        k8sSecretName: aldlc-rds-secret
+      - secretManagerKey: aldlc/staging/app
+        k8sSecretName: aldlc-app-secret
+      - secretManagerKey: aldlc/staging/llm-keys
+        k8sSecretName: aldlc-llm-secret
+      - secretManagerKey: aldlc/staging/redis
+        k8sSecretName: aldlc-redis-secret
+      - secretManagerKey: aldlc/staging/sso
+        k8sSecretName: aldlc-sso-secret
+
+web:
+  replicaCount: 2
+  env:
+    NODE_ENV: staging
+    NEXT_PUBLIC_API_URL: "https://api.staging.aldlc.example.com/v1"
+    NEXT_PUBLIC_APP_URL: "https://staging.aldlc.example.com"
+  ingress:
+    hosts:
+      - host: staging.aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+
+agent:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "2000m"
+      memory: "4Gi"
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+  env:
+    LOG_LEVEL: debug
+    MAX_CONCURRENT_TASKS: "10"
+
+configMap:
+  data:
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: "aldlc"
+    REDIS_PORT: "6379"
+    REDIS_TLS: "true"
+    FEATURE_LANGGRAPH_CHECKPOINTING: "true"
+    FEATURE_MULTI_MODEL_ROUTING: "true"
+    FEATURE_E2B_SANDBOXING: "true"
+    TELEMETRY_ENABLED: "false"

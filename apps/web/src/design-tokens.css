@@ -1,0 +1,296 @@
+@import "@fontsource/syne/700.css";
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* ── Backgrounds ── */
+  --color-bg-primary:    #fbf9f4;
+  --color-bg-secondary:  #f3efe6;
+  --color-bg-elevated:   #ece9e0;
+  --color-bg-hover:      #e5e1d8;
+
+  /* ── Borders ── */
+  --color-border-subtle:  #c8c2b4;
+  --color-border-default: #a09890;
+  --color-border-strong:  #887e76;
+
+  /* ── Brand ── */
+  --color-brand-primary: #2d5a9e;
+  --color-brand-dark:    #1B3A6B;
+  --color-brand-light:   #DBEAFE;
+
+  /* ── Semantic ── */
+  --color-success:    #4f8a55;
+  --color-success-bg: #052E16;
+  --color-warning:    #c08a2c;
+  --color-warning-bg: #1C1105;
+  --color-error:      #b84a3a;
+  --color-error-bg:   #1C0505;
+  --color-info:       #8050a8;
+  --color-info-bg:    #0D0F1F;
+
+  /* ── Text ── */
+  --color-text-primary:   #16161a;
+  --color-text-secondary: #3d3d44;
+  --color-text-muted:     #7a7a82;
+  --color-text-disabled:  #c0bab2;
+
+  /* ── Agent colors ── */
+  --color-agent-req:      #c08a2c;
+  --color-agent-build:    #3f6db0;
+  --color-agent-monitor:  #3a8a65;
+  --color-agent-security: #9050b0;
+  --color-agent-ai:       #EC4899;
+
+  /* ── Typography ── */
+  --font-mono:    'IBM Plex Mono', 'JetBrains Mono', 'Fira Code', monospace;
+  --font-ui:      'Inter', 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Syne', sans-serif;
+}
+
+:root {
+  /* ── Backgrounds ── */
+  --bg-primary:    #fbf9f4;
+  --bg-secondary:  #f3efe6;
+  --bg-elevated:   #ece9e0;
+  --bg-hover:      #e5e1d8;
+
+  /* ── Borders ── */
+  --border-subtle:  #c8c2b4;
+  --border-default: #a09890;
+  --border-strong:  #887e76;
+
+  /* ── Brand ── */
+  --brand-primary: #2d5a9e;
+  --brand-dark:    #1B3A6B;
+  --brand-light:   #DBEAFE;
+
+  /* ── Semantic ── */
+  --success:    #4f8a55;
+  --success-bg: #052E16;
+  --warning:    #c08a2c;
+  --warning-bg: #1C1105;
+  --error:      #b84a3a;
+  --error-bg:   #1C0505;
+  --info:       #8050a8;
+  --info-bg:    #0D0F1F;
+
+  /* ── Text ── */
+  --text-primary:   #16161a;
+  --text-secondary: #3d3d44;
+  --text-muted:     #7a7a82;
+  --text-disabled:  #c0bab2;
+
+  /* ── Agent colors ── */
+  --agent-req:      #c08a2c;
+  --agent-build:    #3f6db0;
+  --agent-monitor:  #3a8a65;
+  --agent-security: #9050b0;
+  --agent-ai:       #EC4899;
+
+  /* ── Typography ── */
+  --font-mono:    'IBM Plex Mono', 'JetBrains Mono', 'Fira Code', monospace;
+  --font-ui:      'Inter', 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Syne', sans-serif;
+
+  /* ── Layout ── */
+  --sidebar-width:           240px;
+  --sidebar-collapsed-width: 56px;
+  --topbar-height:           48px;
+  --content-max-width:       1440px;
+
+  /* ── Shadows ── */
+  --shadow-card:  0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-modal: 0 20px 60px rgba(0,0,0,0.6);
+
+  /* ── Legacy aliases (keep for compatibility) ── */
+  --color-bg-base:          #fbf9f4;
+  --color-bg-main:          #f3efe6;
+  --color-bg-card:          #ece9e0;
+  --color-bg-elevated:      #ece9e0;
+  --color-border-subtle:    #c8c2b4;
+  --color-border-default:   #a09890;
+  --color-border-strong:    #887e76;
+  --color-accent:           #2d5a9e;
+  --color-accent-hover:     #3f6db0;
+  --color-accent-pressed:   #1e4a8a;
+  --color-text-primary:     #16161a;
+  --color-text-secondary:   #3d3d44;
+  --color-text-tertiary:    #7a7a82;
+  --color-status-running:   #3f6db0;
+  --color-status-done:      #4f8a55;
+  --color-status-failed:    #b84a3a;
+  --color-status-pending:   #c08a2c;
+  --color-status-warning:   #c08a2c;
+  --color-navy:             #1B3A6B;
+  --color-bg-dark:          #f3efe6;
+  --color-surface:          #ece9e0;
+  --color-border:           #a09890;
+
+  /* ── Spacing scale ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ── Border radius ── */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+/* ── Base Reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  height: 100%;
+}
+
+/* ── Scrollbars (thin, dark) ────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c8c2b4;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a09890;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c8c2b4 transparent;
+}
+
+/* ── Focus Styles ───────────────────────────────────────── */
+:focus-visible {
+  outline: 1.5px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* ── Selection ──────────────────────────────────────────── */
+::selection {
+  background-color: rgba(37, 99, 235, 0.28);
+  color: var(--text-primary);
+}
+
+/* ── Animations ─────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes shimmer-border {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 100%; }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  70%  { box-shadow: 0 0 0 4px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+/* ── Utility Classes ────────────────────────────────────── */
+.pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+.pulse-ring {
+  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #ece9e0 25%,
+    #e5e1d8 50%,
+    #ece9e0 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ── Radix UI Overrides ─────────────────────────────────── */
+.radix-themes {
+  --default-font-family: var(--font-ui);
+  --code-font-family: var(--font-mono);
+}

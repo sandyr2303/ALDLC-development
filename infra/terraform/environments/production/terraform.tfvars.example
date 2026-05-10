@@ -1,0 +1,22 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# NEVER commit terraform.tfvars — it is in .gitignore.
+#
+# Production deployments should be triggered via CI/CD (GitHub Actions / Atlantis)
+# with credentials assumed from an IAM role, not long-lived access keys.
+
+route53_zone_id = "Z0123456789EXAMPLE"
+domain_name     = "api.aldlc.yourcompany.com"
+
+# Restrict EKS public endpoint to your corporate egress IPs
+eks_public_access_cidrs = [
+  "203.0.113.0/24",  # Corporate VPN egress
+  "198.51.100.0/24"  # Backup egress
+]
+
+additional_tags = {
+  CostCenter  = "production"
+  Team        = "platform"
+  Criticality = "high"
+  Compliance  = "soc2"
+  Owner       = "platform-team@yourcompany.com"
+}

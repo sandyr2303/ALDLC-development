@@ -1,0 +1,303 @@
+##############################################################################
+# ALDLC Platform — Default Helm Values
+#
+# Override with values.staging.yaml or values.production.yaml
+##############################################################################
+
+global:
+  # Kubernetes namespace to deploy all resources into
+  namespace: aldlc
+  # Image registry (ECR URL injected by CI/CD)
+  imageRegistry: ""
+  # Image pull policy
+  imagePullPolicy: IfNotPresent
+  # Image pull secrets (ECR)
+  imagePullSecrets: []
+  # AWS region (used in ExternalSecrets storeRef)
+  awsRegion: us-east-1
+  # Cluster environment label
+  environment: staging
+  # Domain name for ingress rules
+  domain: staging.aldlc.example.com
+
+##############################################################################
+# API Service
+##############################################################################
+api:
+  enabled: true
+  name: api
+  image:
+    repository: aldlc/api
+    tag: latest
+  replicaCount: 2
+  port: 8000
+  servicePort: 80
+
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+  autoscaling:
+    enabled: true
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8000
+    initialDelaySeconds: 30
+    periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  # Environment variables (non-secret)
+  env:
+    LOG_LEVEL: info
+    NODE_ENV: staging
+    API_PREFIX: /v1
+    CORS_ORIGINS: "https://staging.aldlc.example.com"
+    MAX_CONNECTIONS_POOL: "20"
+    AGENT_SERVICE_URL: "http://agent:8001"
+
+  # ExternalSecrets configuration
+  externalSecrets:
+    enabled: true
+    refreshInterval: 1h
+    secrets:
+      - secretManagerKey: aldlc/staging/rds
+        k8sSecretName: aldlc-rds-secret
+      - secretManagerKey: aldlc/staging/app
+        k8sSecretName: aldlc-app-secret
+      - secretManagerKey: aldlc/staging/llm-keys
+        k8sSecretName: aldlc-llm-secret
+      - secretManagerKey: aldlc/staging/redis
+        k8sSecretName: aldlc-redis-secret
+      - secretManagerKey: aldlc/staging/sso
+        k8sSecretName: aldlc-sso-secret
+
+  # IRSA — service account annotation
+  serviceAccount:
+    create: true
+    annotations: {}
+
+  ingress:
+    enabled: true
+    className: alb
+    annotations:
+      kubernetes.io/ingress.class: alb
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443},{"HTTP":80}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/healthcheck-path: /health
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+      alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+      alb.ingress.kubernetes.io/unhealthy-threshold-count: "3"
+    hosts:
+      - host: api.staging.aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+
+##############################################################################
+# Web Frontend
+##############################################################################
+web:
+  enabled: true
+  name: web
+  image:
+    repository: aldlc/web
+    tag: latest
+  replicaCount: 2
+  port: 3000
+  servicePort: 80
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 3000
+    initialDelaySeconds: 20
+    periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 3000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  env:
+    NODE_ENV: staging
+    NEXT_PUBLIC_API_URL: "https://api.staging.aldlc.example.com/v1"
+    NEXT_PUBLIC_APP_URL: "https://staging.aldlc.example.com"
+
+  serviceAccount:
+    create: true
+    annotations: {}
+
+  ingress:
+    enabled: true
+    className: alb
+    annotations:
+      kubernetes.io/ingress.class: alb
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443},{"HTTP":80}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/healthcheck-path: /health
+    hosts:
+      - host: staging.aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+
+##############################################################################
+# Agent Service
+##############################################################################
+agent:
+  enabled: true
+  name: agent
+  image:
+    repository: aldlc/agent
+    tag: latest
+  replicaCount: 2
+  port: 8001
+  servicePort: 80
+
+  resources:
+    requests:
+      cpu: "1000m"
+      memory: "2Gi"
+    limits:
+      cpu: "4000m"
+      memory: "8Gi"
+
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 75
+
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8001
+    initialDelaySeconds: 60
+    periodSeconds: 20
+    timeoutSeconds: 10
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 8001
+    initialDelaySeconds: 30
+    periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  env:
+    LOG_LEVEL: info
+    LANGGRAPH_API_URL: "http://langgraph:8123"
+    MCP_SERVER_URL: "http://mcp-server:3001"
+    E2B_SANDBOX_TIMEOUT: "300"
+    MODEL_ROUTER_MODE: "smart"
+    MAX_CONCURRENT_TASKS: "20"
+
+  serviceAccount:
+    create: true
+    annotations: {}
+
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+
+##############################################################################
+# Shared ConfigMap values
+##############################################################################
+configMap:
+  data:
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: "aldlc"
+    REDIS_PORT: "6379"
+    REDIS_TLS: "true"
+    FEATURE_LANGGRAPH_CHECKPOINTING: "true"
+    FEATURE_MULTI_MODEL_ROUTING: "true"
+    FEATURE_E2B_SANDBOXING: "true"
+    TELEMETRY_ENABLED: "true"
+    OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"

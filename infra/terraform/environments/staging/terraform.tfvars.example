@@ -1,0 +1,22 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# NEVER commit terraform.tfvars — it is in .gitignore.
+
+# AWS credentials are expected via environment variables:
+#   AWS_ACCESS_KEY_ID
+#   AWS_SECRET_ACCESS_KEY
+#   AWS_SESSION_TOKEN  (if using assumed roles)
+# Or via ~/.aws/credentials + AWS_PROFILE
+
+# Override any variable from the staging module call here.
+# Most settings are hard-coded in environments/staging/main.tf
+# so typically only secrets and DNS need overrides.
+
+route53_zone_id = "Z0123456789EXAMPLE"
+domain_name     = "staging.aldlc.yourcompany.com"
+
+additional_tags = {
+  CostCenter   = "engineering"
+  Team         = "platform"
+  AutoShutdown = "true"
+  Owner        = "platform-team@yourcompany.com"
+}

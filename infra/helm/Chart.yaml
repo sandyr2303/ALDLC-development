@@ -1,0 +1,28 @@
+apiVersion: v2
+name: aldlc-platform
+description: |
+  ALDLC Enterprise — AI-powered SDLC Automation Platform.
+  Umbrella Helm chart deploying the API, Web frontend, and Agent services
+  with supporting Kubernetes resources (ConfigMaps, ExternalSecrets, HPA, PDB).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+keywords:
+  - aldlc
+  - ai
+  - sdlc
+  - automation
+  - enterprise
+
+home: https://aldlc.example.com
+sources:
+  - https://github.com/your-org/aldlc-enterprise
+
+maintainers:
+  - name: Platform Team
+    email: platform@aldlc.example.com
+
+annotations:
+  artifacthub.io/category: integration-delivery
+  artifacthub.io/license: Proprietary

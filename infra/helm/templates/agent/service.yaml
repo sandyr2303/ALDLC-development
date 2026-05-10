@@ -1,0 +1,18 @@
+{{- if .Values.agent.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.agent.name }}
+  namespace: {{ include "aldlc.namespace" . }}
+  labels:
+    {{- include "aldlc.componentLabels" (dict "component" .Values.agent.name "context" .) | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "aldlc.componentSelectorLabels" (dict "component" .Values.agent.name "context" .) | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+{{- end }}

@@ -1,0 +1,136 @@
+##############################################################################
+# Production overrides — merged on top of values.yaml
+##############################################################################
+
+global:
+  environment: production
+  imagePullPolicy: Always
+  domain: aldlc.example.com
+
+api:
+  replicaCount: 4
+  resources:
+    requests:
+      cpu: "1000m"
+      memory: "1Gi"
+    limits:
+      cpu: "4000m"
+      memory: "4Gi"
+  hpa:
+    minReplicas: 4
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 65
+  env:
+    LOG_LEVEL: warn
+    NODE_ENV: production
+    CORS_ORIGINS: "https://aldlc.example.com"
+    MAX_CONNECTIONS_POOL: "50"
+  ingress:
+    annotations:
+      kubernetes.io/ingress.class: alb
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443},{"HTTP":80}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/healthcheck-path: /health
+      alb.ingress.kubernetes.io/wafv2-acl-arn: ""  # Set to WAF ARN
+      alb.ingress.kubernetes.io/load-balancer-attributes: "deletion_protection.enabled=true"
+    hosts:
+      - host: api.aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+  externalSecrets:
+    secrets:
+      - secretManagerKey: aldlc/production/rds
+        k8sSecretName: aldlc-rds-secret
+      - secretManagerKey: aldlc/production/app
+        k8sSecretName: aldlc-app-secret
+      - secretManagerKey: aldlc/production/llm-keys
+        k8sSecretName: aldlc-llm-secret
+      - secretManagerKey: aldlc/production/redis
+        k8sSecretName: aldlc-redis-secret
+      - secretManagerKey: aldlc/production/sso
+        k8sSecretName: aldlc-sso-secret
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - api
+          topologyKey: kubernetes.io/hostname
+
+web:
+  replicaCount: 3
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+  env:
+    NODE_ENV: production
+    NEXT_PUBLIC_API_URL: "https://api.aldlc.example.com/v1"
+    NEXT_PUBLIC_APP_URL: "https://aldlc.example.com"
+  ingress:
+    hosts:
+      - host: aldlc.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - web
+          topologyKey: kubernetes.io/hostname
+
+agent:
+  replicaCount: 4
+  resources:
+    requests:
+      cpu: "2000m"
+      memory: "4Gi"
+    limits:
+      cpu: "8000m"
+      memory: "16Gi"
+  hpa:
+    minReplicas: 4
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 55
+  env:
+    LOG_LEVEL: warn
+    MAX_CONCURRENT_TASKS: "50"
+    E2B_SANDBOX_TIMEOUT: "600"
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - agent
+            topologyKey: kubernetes.io/hostname
+
+configMap:
+  data:
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: "aldlc"
+    REDIS_PORT: "6379"
+    REDIS_TLS: "true"
+    FEATURE_LANGGRAPH_CHECKPOINTING: "true"
+    FEATURE_MULTI_MODEL_ROUTING: "true"
+    FEATURE_E2B_SANDBOXING: "true"
+    TELEMETRY_ENABLED: "true"
+    OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"

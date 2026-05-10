@@ -1,0 +1,82 @@
+============================================================
+  ALDLC Enterprise Platform — Helm Deployment Notes
+============================================================
+
+Chart:       {{ .Chart.Name }}
+Version:     {{ .Chart.Version }}
+AppVersion:  {{ .Chart.AppVersion }}
+Namespace:   {{ include "aldlc.namespace" . }}
+Environment: {{ .Values.global.environment }}
+
+============================================================
+  Services Deployed
+============================================================
+
+{{- if .Values.api.enabled }}
+  API Service:
+    Internal URL : http://{{ .Values.api.name }}.{{ include "aldlc.namespace" . }}.svc.cluster.local
+    {{- if .Values.api.ingress.enabled }}
+    External URL : https://{{ (first .Values.api.ingress.hosts).host }}/v1
+    Health check : https://{{ (first .Values.api.ingress.hosts).host }}/v1/health
+    {{- end }}
+{{- end }}
+
+{{- if .Values.web.enabled }}
+  Web Frontend:
+    Internal URL : http://{{ .Values.web.name }}.{{ include "aldlc.namespace" . }}.svc.cluster.local
+    {{- if .Values.web.ingress.enabled }}
+    External URL : https://{{ (first .Values.web.ingress.hosts).host }}
+    {{- end }}
+{{- end }}
+
+{{- if .Values.agent.enabled }}
+  Agent Service:
+    Internal URL : http://{{ .Values.agent.name }}.{{ include "aldlc.namespace" . }}.svc.cluster.local
+{{- end }}
+
+============================================================
+  Post-Install Checklist
+============================================================
+
+1. Verify ExternalSecrets synced from AWS Secrets Manager:
+
+   kubectl get externalsecrets -n {{ include "aldlc.namespace" . }}
+   kubectl get secrets -n {{ include "aldlc.namespace" . }}
+
+2. Update placeholder secret values in AWS Secrets Manager:
+
+   aws secretsmanager put-secret-value \
+     --secret-id {{ .Values.global.environment }}/aldlc/rds \
+     --secret-string '{"host":"<RDS_ENDPOINT>","password":"<PASSWORD>",...}'
+
+3. Check pod health:
+
+   kubectl get pods -n {{ include "aldlc.namespace" . }}
+   kubectl logs -n {{ include "aldlc.namespace" . }} -l app.kubernetes.io/name=api --tail=50
+
+4. Verify HPA is active:
+
+   kubectl get hpa -n {{ include "aldlc.namespace" . }}
+
+5. Check ingress / ALB creation:
+
+   kubectl get ingress -n {{ include "aldlc.namespace" . }}
+   # Wait ~2 minutes for ALB to provision, then note the ADDRESS field.
+
+============================================================
+  Useful Commands
+============================================================
+
+  # Port-forward API for local testing
+  kubectl port-forward svc/api 8000:80 -n {{ include "aldlc.namespace" . }}
+
+  # View agent logs live
+  kubectl logs -n {{ include "aldlc.namespace" . }} -l app.kubernetes.io/name=agent -f
+
+  # Trigger manual scale
+  kubectl scale deployment/api --replicas=5 -n {{ include "aldlc.namespace" . }}
+
+  # Rollback
+  helm rollback {{ .Release.Name }} -n {{ include "aldlc.namespace" . }}
+
+============================================================
